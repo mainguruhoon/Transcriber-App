@@ -1,0 +1,17 @@
+{
+"id": "smart-transcriber-app",
+  "name": "VocoScript: Smart Audio & Text Transcriber",
+  "short_name": "VocoScript",
+  "description": "Multilingual audio and text transcription and grammar enhancement",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e3c72",
+  "theme_color": "#1e3c72",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3177/3177305.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

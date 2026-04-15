@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilingual Audio & Text Transcriber</title>
+<link rel="manifest" href="manifest.json"> <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* 1. Animated Gradient Background */
+        body {
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #ff6a00, #ee0979);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 2rem;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. The Core Glassmorphism Class */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px); /* For Safari */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* 3. Glass Styling for Inputs and TextAreas */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            color: #fff !important;
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.25) !important;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2) !important;
+            outline: none;
+        }
+
+        /* Dropdown options need dark background so they are readable */
+        option {
+            background: #2a5298;
+            color: white;
+        }
+
+        /* Override Bootstrap text colors for dark background */
+        .text-muted { color: rgba(255, 255, 255, 0.7) !important; }
+        .text-warning { color: #ffd700 !important; }
+        .text-success { color: #00ff88 !important; }
+        .text-danger { color: #ff4d4d !important; }
+        
+        /* Custom Button Styling */
+        .glass-btn-success {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 176, 155, 0.4);
+        }
+        .glass-btn-success:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="text-center mb-4 fw-bold text-white" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+            Smart Audio Transcriber
+        </h2>
+        
+        <div class="glass-panel p-4 mb-4">
+            <div class="row align-items-center g-3">
+                
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-bold">Select Language</label>
+                    <select id="langSelect" class="form-select glass-input">
+                        <option value="en-US">English (US)</option>
+                        <option value="hi-IN" selected>Hindi (India)</option>
+                    </select>
+                </div>
+                
+                <div class="col-12 col-md-4 text-center">
+                    <label class="form-label fw-bold d-block">Live Recording</label>
+                    <div class="btn-group w-100 shadow-sm" role="group">
+                        <button id="startBtn" class="btn btn-primary bg-opacity-75 border-0">🎙️ Start</button>
+                        <button id="stopBtn" class="btn btn-danger bg-opacity-75 border-0" disabled>🛑 Stop</button>
+                    </div>
+                </div>
+                
+                <div class="col-12 col-md-4">
+                    <label for="audioUpload" class="form-label fw-bold">Upload Audio File</label>
+                    <input class="form-control glass-input" type="file" id="audioUpload" accept="audio/*">
+                </div>
+            </div>
+            
+            <hr class="border-light opacity-25 mt-4">
+            <p id="statusText" class="text-muted text-center fw-bold mb-0">Ready</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-4">
+                <div class="glass-panel h-100 d-flex flex-column">
+                    <div class="p-3 border-bottom border-light border-opacity-25 bg-white bg-opacity-10">
+                        <h5 class="mb-0 fw-bold">Original Text</h5>
+                    </div>
+                    <div class="p-3 flex-grow-1">
+                        <textarea id="originalBox" class="form-control glass-input h-100" style="min-height: 200px;" placeholder="Speak or type here..."></textarea>
+                    </div>
+                    <div class="p-3 pt-0">
+                        <button id="processBtn" class="btn glass-btn-success w-100 py-2">Enhance & Translate ✨</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="glass-panel h-100 d-flex flex-column">
+                    <div class="p-3 border-bottom border-light border-opacity-25 bg-white bg-opacity-10">
+                        <h5 class="mb-0 fw-bold">Enhanced Version</h5>
+                    </div>
+                    <div class="p-3 flex-grow-1">
+                        <textarea id="enhancedBox" class="form-control glass-input h-100" style="min-height: 200px;" placeholder="Polished grammar will appear here..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="glass-panel h-100 d-flex flex-column">
+                    <div class="p-3 border-bottom border-light border-opacity-25 bg-white bg-opacity-10">
+                        <h5 class="mb-0 fw-bold">English Translation</h5>
+                    </div>
+                    <div class="p-3 flex-grow-1">
+                        <textarea id="translationBox" class="form-control glass-input h-100" style="min-height: 200px;" placeholder="English translation will appear here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+</body>
+</html>
